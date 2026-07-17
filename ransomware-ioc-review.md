@@ -213,7 +213,7 @@ If these indicators were found in a real environment, recommended actions would 
 1. Isolate the affected endpoint.
 2. Preserve relevant logs and forensic artifacts.
 3. Search for the C2 domains across DNS, proxy, firewall, and endpoint logs.
-4. Review process creation events around `TASKKILL.EXE`.
+4. Review process creation events around `TASKKILL.EXE`.6
 5. Review registry modification events related to autorun keys.
 6. Identify the parent process responsible for suspicious behavior.
 7. Check for the same indicators on other hosts.

@@ -127,6 +127,29 @@ Useful context includes:
 * Whether a failed login was followed by a successful login
 * Whether privileged activity occurred afterward
 
+## Alert Tuning and Noise Reduction
+
+After reviewing the events collected by Wazuh, I identified several routine Windows events that appeared frequently and cluttered the events page. I created targeted suppression rules to reduce this noise and make potentially important activity easier to identify.
+
+The events tuned during this process included:
+
+* Routine non-network and non-service local logons
+* System time change events caused by verified Windows time synchronization
+* Successful Software Protection Service scheduling events
+* Windows Error Reporting summary events
+
+Routine local logon events were suppressed when they matched expected local account activity. These events were common on the endpoint and did not need to appear as alerts when they were associated with normal user or system behavior.
+
+System time change events were suppressed only when they matched verified Windows time synchronization activity. Unexpected system time changes were not broadly suppressed because modifying the system clock could be suspicious and could affect event timestamps or investigation timelines.
+
+Successful Software Protection Service scheduling events were also suppressed because they represented routine Windows licensing activity and appeared frequently without indicating a security issue.
+
+Windows Error Reporting summary events were treated as log-only telemetry instead of actionable alerts. These events sometimes contained potentially useful information, including crash report details and dump-file paths, so I did not want to completely discard them. Keeping them as logs preserved the information for future searches or troubleshooting while preventing routine crash reports from cluttering the alerts page.
+
+These were selected because they were among the most common benign events cluttering the Wazuh events page. The goal was not to suppress every event with the same name, but to suppress only activity that matched a verified routine pattern.
+
+This tuning improved the signal-to-noise ratio of the dashboard and made more relevant events easier to identify. It also demonstrated that SIEM tuning requires balancing alert visibility with the need to retain useful security telemetry.
+
 ## Malware Sandbox Extension
 
 After completing the Wazuh and Windows agent portion of the lab, I extended the project by reviewing ransomware behavior using ANY.RUN.
@@ -157,6 +180,8 @@ Second, I learned that Wazuh has its own rule system. Windows Event IDs still ex
 
 Third, I learned that low-severity events can still be useful. Even if authentication events are only logged at a lower Wazuh rule level, they can still provide important context during an investigation.
 
+I also learned that SIEM tuning should be based on verified context rather than only an event's name. Routine activity can be suppressed when fields such as the user account, process, service, or event source match an expected baseline. Unusual versions of the same event should remain visible so that tuning does not create unnecessary monitoring gaps.
+
 Finally, the ANY.RUN ransomware IOC review helped connect endpoint behavior to real security investigation concepts, including C2 communication, process termination, persistence, and MITRE ATT&CK mapping.
 
 ## Next Steps
@@ -177,4 +202,8 @@ This project started as a Wazuh SIEM learning lab using a Windows agent and Wind
 
 The most important Wazuh lesson was understanding the difference between Wazuh `rule.id` values and original Windows Event IDs, and learning to use `data.win.system.eventID` to view the Windows Event ID inside the Wazuh threat hunting workflow.
 
+The project also introduced practical SIEM tuning by suppressing verified routine local logons, Windows time synchronization events, Software Protection Service scheduling events, and treating Windows Error Reporting summaries as log-only telemetry. This reduced event clutter while preserving visibility into unexpected or potentially useful activity.
+
 The project was extended with an ANY.RUN ransomware IOC review to connect the SIEM lab to a more realistic security investigation scenario.
+
+-
