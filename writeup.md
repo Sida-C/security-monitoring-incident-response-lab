@@ -10,12 +10,11 @@ This project also included an additional ransomware IOC review using ANY.RUN to 
 
 ## Setup Summary
 
-The lab was built using an Ubuntu virtual machine in Oracle VirtualBox.
+The lab was built in two ways: first by installing Wazuh directly on an Ubuntu virtual machine in Oracle VirtualBox, then by deploying it with Docker Compose.
 
-The Ubuntu VM was used to run Wazuh. A Windows endpoint was then connected to Wazuh using the Wazuh Windows agent.
+In both setups, a Windows endpoint was connected to the Wazuh manager using the Wazuh Windows agent.
 
 The basic lab setup was:
-
 ```text
 Windows Endpoint  --->  Wazuh Agent  --->  Wazuh Manager / Dashboard
 ```
